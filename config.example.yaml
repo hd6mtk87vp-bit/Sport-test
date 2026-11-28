@@ -1,0 +1,39 @@
+# Copie ce fichier en config.yaml (a cote de health_sync/) et adapte.
+# AUCUN secret ici : mots de passe et jetons vont uniquement dans le trousseau
+# du systeme (Keychain / Credential Manager / Secret Service) via `setup`.
+
+# Dossier SYNCHRONISE ou vivent les donnees (Dropbox, iCloud Drive,
+# Google Drive, ou un simple dossier local). Le code reste hors de ce dossier.
+data_dir: ~/health-data
+
+# Heure du lancement automatique quotidien (heure locale).
+run_hour: 8
+run_minute: 0
+
+# 3 essais espaces par source en cas d'erreur, puis notification + status.json.
+retry_attempts: 3
+retry_delays_seconds: [60, 300]
+
+# Fenetre quotidienne rechargee (rattrapage des synchros tardives) et
+# fenetre des pesees (derniere mesure - 7 jours).
+daily_lookback_days: 3
+weighin_lookback_days: 7
+
+# Taille des morceaux pour la commande backfill (reprise apres interruption).
+backfill_chunk_days: 30
+
+sources:
+  garmin: {enabled: true}
+  withings: {enabled: false}
+  apple_health: {enabled: false}   # exports de l'app iPhone dans apple_health_raw/
+
+# App iPhone recommandee aujourd'hui pour l'export automatique Apple Sante :
+# "Health Auto Export - JSON+CSV" (App Store id 1115567069), export CSV/JSON
+# automatique vers iCloud Drive / Google Drive / Dropbox, sans compte.
+
+# Pour AGENTS.md (dans le dossier de donnees) : profil et objectifs.
+# profile: "..."
+# goals: "..."
+
+# Facultatif : copie dans un Google Sheet (les CSV restent la reference).
+# google_sheet: {spreadsheet_id: "...", enabled: false}
