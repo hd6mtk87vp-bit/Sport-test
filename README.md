@@ -17,7 +17,8 @@ Apple Watch via export iPhone) vers des CSV simples, lisibles par n'importe quel
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt          # base seule (suffisant pour Apple Watch)
+# pip install -r requirements-garmin.txt  # extra optionnel, seulement si tu ajoutes Garmin
 cp config.example.yaml config.yaml   # renseigne data_dir, l'heure, les sources
 python -m health_sync init            # cree le dossier de donnees + README.md/AGENTS.md
 python -m health_sync setup garmin    # connexion interactive (MFA comprise), une fois
