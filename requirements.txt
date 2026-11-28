@@ -1,4 +1,4 @@
+# Dependances de base (suffisantes pour Apple Watch / import manuel)
 requests>=2.31
 PyYAML>=6.0
 keyring>=24.0
-garminconnect>=0.3

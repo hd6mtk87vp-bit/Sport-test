@@ -1,0 +1,4 @@
+# EXTRA optionnel : uniquement si tu ajoutes une source Garmin.
+# garminconnect 0.3.x necessite Python 3.10+ ; sur un Python plus ancien,
+# pip choisira automatiquement une version 0.2.x compatible.
+garminconnect>=0.2
