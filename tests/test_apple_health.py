@@ -137,4 +137,4 @@ def test_config_expands_tilde_in_apple_raw_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     cfg = load_config(cfg_file)
     assert str(cfg.apple_raw_path) == str(tmp_path / "Library/Mobile Documents/com~apple~CloudDocs/Automations")
-    assert "~" not in str(cfg.apple_raw_path)
+    assert "/~/" not in str(cfg.apple_raw_path)  # le ~ initial est developpe (com~apple~CloudDocs contient des ~ legitimes)
