@@ -16,8 +16,12 @@ daily_lookback_days: 3
 weighin_lookback_days: 7
 backfill_chunk_days: 30
 
+# L'app iPhone "Health Auto Export" ecrit dans iCloud Drive -> Auto Export/<nom de l'automatisation>.
+# On lit directement ce dossier (scan recursif) ; ne pas le changer sauf si tu deplaces les exports.
+apple_raw_dir: ~/Library/Mobile Documents/com~apple~CloudDocs/Auto Export
+
 sources:
-  apple_health: {enabled: true}   # Apple Watch via Health Auto Export (iPhone) -> apple_health_raw/
+  apple_health: {enabled: true}   # Apple Watch via Health Auto Export (iPhone) -> Auto Export/
   garmin: {enabled: false}        # activer si tu ajoutes un appareil Garmin (setup garmin d'abord)
   withings: {enabled: false}      # activer si tu ajoutes un appareil Withings (setup withings d'abord)
 

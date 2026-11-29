@@ -47,8 +47,8 @@ python -m health_sync status          # etat lu en premier par une IA (status.js
   `http://localhost:8765/callback` (boucle locale uniquement).
 - **Apple Watch** : pas d'API depuis un ordinateur. L'app iPhone
   [Health Auto Export - JSON+CSV](https://apps.apple.com/us/app/health-auto-export-json-csv/id1115567069)
-  exporte automatiquement Apple Sante (CSV/JSON) vers iCloud Drive / Google Drive /
-  Dropbox ; le script lit ces exports dans `apple_health_raw/`.
+  exporte automatiquement Apple Sante (CSV/JSON) vers **iCloud Drive -> Auto Export/<nom de l'automatisation>**
+  (chemin fixe de l'app) ; le script lit ces exports via `apple_raw_dir` dans `config.yaml`.
 - **Import manuel** : deposer l'export du fabricant dans `manual_import/`.
 
 ## Tests

@@ -17,7 +17,7 @@ README_TEMPLATE = """# Dossier de donnees de sante — maintenance
 - Reinstaller le lancement automatique : `python -m health_sync install-scheduler`.
 - Mots de passe / jetons : uniquement dans le trousseau du systeme (jamais dans un fichier ici).
 - Si une API tombe : deposer l'export du fabricant dans `manual_import/`, il sera integre au prochain passage.
-- Apple Watch : sur l'iPhone, l'app **Health Auto Export - JSON+CSV** exporte automatiquement Apple Sante en CSV/JSON vers iCloud Drive, dans le sous-dossier `apple_health_raw/` de ce dossier (configurer une automation quotidienne dans l'app, destination iCloud Drive). Aucun compte, aucun serveur tiers.
+- Apple Watch : sur l'iPhone, l'app **Health Auto Export - JSON+CSV** exporte automatiquement Apple Sante en CSV/JSON vers **iCloud Drive -> Auto Export/<nom de l'automatisation>** (chemin impose par l'app ; `apple_raw_dir` dans config.yaml pointe dessus). Deux automations : une "Health Metrics", une "Workouts". Aucun compte, aucun serveur tiers.
 - Choix faits : CSV plat (lisible par n'importe quelle IA), une ligne par jour indexee par date, champ vide = donnee inexistante (jamais 0), heures en heure locale, un seul passage reussi par jour.
 """
 
