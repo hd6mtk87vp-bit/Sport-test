@@ -82,7 +82,7 @@ def test_apple_health_parses_official_json_v2(config):
     assert day["light_sleep_min"] == 210             # core
     assert day["activities_count"] == 1
     assert day["activities_duration_min"] == 7      # 18:00 -> 18:07
-    assert day["avg_hr_bpm"] == 90                   # moyenne de [58, 62, 150 (workout)]
+    assert day["avg_hr_bpm"] == 150                  # seule source de FC moyenne: le workout
     assert day["max_hr_bpm"] == 172
     # jour sans donnees : champs absents (vide = inexistant, jamais 0)
     assert by_date["2026-01-12"].get("steps") in (None, "")

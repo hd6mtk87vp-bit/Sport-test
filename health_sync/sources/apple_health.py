@@ -86,9 +86,11 @@ def _local_date(ts) -> str | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
+        # pas de fuseau ecrit : on considere que c'est l'heure locale de la machine
         dt = dt.astimezone()
-    else:
-        dt = dt.astimezone()
+        return dt.date().isoformat()
+    # fuseau ecrit (ex. "+0100" de l'iPhone) : on garde la date telle qu'ecrite,
+    # c'est le jour local de l'appareil qui a enregistre la donnee
     return dt.date().isoformat()
 
 
