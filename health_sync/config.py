@@ -37,7 +37,8 @@ class Config:
 
     @property
     def apple_raw_path(self) -> Path:
-        return self.data_dir / self.apple_raw_dir
+        p = Path(self.apple_raw_dir).expanduser()
+        return p if p.is_absolute() else self.data_dir / p
 
     @property
     def manual_path(self) -> Path:
@@ -82,9 +83,9 @@ def load_config(path: str | os.PathLike | None = None) -> Config:
         cfg.retry_delays_seconds = [float(x) for x in raw["retry_delays_seconds"]]
     cfg.sources = dict(raw.get("sources") or {})
     if "apple_raw_dir" in raw:
-        cfg.apple_raw_dir = str(raw["apple_raw_dir"])
+        cfg.apple_raw_dir = str(Path(raw["apple_raw_dir"]).expanduser())
     if "manual_dir" in raw:
-        cfg.manual_dir = str(raw["manual_dir"])
+        cfg.manual_dir = str(Path(raw["manual_dir"]).expanduser())
     cfg.google_sheet = raw.get("google_sheet")
     cfg.profile = str(raw.get("profile", ""))
     cfg.goals = str(raw.get("goals", ""))

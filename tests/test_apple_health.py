@@ -124,3 +124,17 @@ def test_apple_health_fallback_automations_folder(config, monkeypatch):
     rows = src.fetch_daily(date(2026, 1, 10), date(2026, 1, 10))
     assert rows[0]["steps"] == 5000
     assert src._raw_root_used == config.data_dir.parent / "Automations"
+
+
+def test_config_expands_tilde_in_apple_raw_dir(tmp_path, monkeypatch):
+    import yaml as _yaml
+    from health_sync.config import load_config
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(_yaml.safe_dump({
+        "data_dir": str(tmp_path / "health-data"),
+        "apple_raw_dir": "~/Library/Mobile Documents/com~apple~CloudDocs/Automations",
+    }))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    cfg = load_config(cfg_file)
+    assert str(cfg.apple_raw_path) == str(tmp_path / "Library/Mobile Documents/com~apple~CloudDocs/Automations")
+    assert "~" not in str(cfg.apple_raw_path)
