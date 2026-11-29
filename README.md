@@ -17,7 +17,8 @@ Apple Watch via export iPhone) vers des CSV simples, lisibles par n'importe quel
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt          # base seule (suffisant pour Apple Watch)
+# pip install -r requirements-garmin.txt  # extra optionnel, seulement si tu ajoutes Garmin
 cp config.example.yaml config.yaml   # renseigne data_dir, l'heure, les sources
 python -m health_sync init            # cree le dossier de donnees + README.md/AGENTS.md
 python -m health_sync setup garmin    # connexion interactive (MFA comprise), une fois
@@ -46,8 +47,8 @@ python -m health_sync status          # etat lu en premier par une IA (status.js
   `http://localhost:8765/callback` (boucle locale uniquement).
 - **Apple Watch** : pas d'API depuis un ordinateur. L'app iPhone
   [Health Auto Export - JSON+CSV](https://apps.apple.com/us/app/health-auto-export-json-csv/id1115567069)
-  exporte automatiquement Apple Sante (CSV/JSON) vers iCloud Drive / Google Drive /
-  Dropbox ; le script lit ces exports dans `apple_health_raw/`.
+  exporte automatiquement Apple Sante (CSV/JSON) vers **iCloud Drive -> Auto Export/<nom de l'automatisation>**
+  (chemin fixe de l'app) ; le script lit ces exports via `apple_raw_dir` dans `config.yaml`.
 - **Import manuel** : deposer l'export du fabricant dans `manual_import/`.
 
 ## Tests

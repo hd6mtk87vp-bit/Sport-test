@@ -1,0 +1,30 @@
+# Configuration reelle — aucun secret ici (trousseau systeme uniquement).
+
+# Dossier SYNCHRONISE : iCloud Drive, sous-dossier health-data.
+# Sur macOS, ~ s'etend en /Users/<toi> ; le chemin iCloud Drive standard est :
+# ~/Library/Mobile Documents/com~apple~CloudDocs/health-data
+data_dir: ~/Library/Mobile Documents/com~apple~CloudDocs/health-data
+
+# Lancement automatique quotidien a 06:00 (heure locale).
+run_hour: 6
+run_minute: 0
+
+retry_attempts: 3
+retry_delays_seconds: [60, 300]
+
+daily_lookback_days: 3
+weighin_lookback_days: 7
+backfill_chunk_days: 30
+
+# L'app iPhone "Health Auto Export" ecrit dans iCloud Drive -> Automations/<nom de l'automatisation>
+# (selon la langue de l'iPhone le dossier peut s'appeler "Auto Export" ; le code essaie les deux).
+apple_raw_dir: ~/Library/Mobile Documents/com~apple~CloudDocs/Automations
+
+sources:
+  apple_health: {enabled: true}   # Apple Watch via Health Auto Export (iPhone) -> Auto Export/
+  garmin: {enabled: false}        # activer si tu ajoutes un appareil Garmin (setup garmin d'abord)
+  withings: {enabled: false}      # activer si tu ajoutes un appareil Withings (setup withings d'abord)
+
+# Profil et objectifs ecrits dans AGENTS.md (dossier de donnees) pour toute IA qui l'ouvrira.
+profile: "Homme, 43 ans, sportif regulier"
+goals: "Record personnel sur 2000 m au rameur ; mieux dormir ; perdre de la graisse abdominale"
