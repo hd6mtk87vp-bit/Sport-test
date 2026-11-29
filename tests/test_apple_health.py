@@ -109,3 +109,18 @@ def test_apple_health_missing_dir_raises(config):
     src = AppleHealthSource(config)
     with pytest.raises(SourceError):
         src.fetch_daily(date(2026, 1, 1), date(2026, 1, 2))
+
+
+def test_apple_health_fallback_automations_folder(config, monkeypatch):
+    # config pointe sur "Auto Export" (inexistant) mais les fichiers sont dans "Automations"
+    import dataclasses
+    cfg = dataclasses.replace(config, apple_raw_dir=str(config.data_dir.parent / "Automations"))
+    # en pratique apple_raw_dir absolu ecrase data_dir ; on simule via data_dir parent
+    raw = config.data_dir.parent / "Automations" / "quotidien-metriques"
+    raw.mkdir(parents=True, exist_ok=True)
+    (raw / "step_count.csv").write_text(
+        "date,qty,units\n2026-01-10 08:00:00 +0100,5000,count\n", encoding="utf-8")
+    src = AppleHealthSource(cfg)
+    rows = src.fetch_daily(date(2026, 1, 10), date(2026, 1, 10))
+    assert rows[0]["steps"] == 5000
+    assert src._raw_root_used == config.data_dir.parent / "Automations"

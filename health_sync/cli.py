@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="affiche status.json")
     p_init = sub.add_parser("init", help="cree le dossier de donnees + la documentation")
     p_init.add_argument("--force", action="store_true")
+    sub.add_parser("diagnose", help="affiche ce que le lecteur Apple Health trouve (dossiers, fichiers, lignes)")
 
     args = parser.parse_args(argv)
     config = load_config(args.config)
@@ -73,6 +74,30 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "init":
         written = write_data_docs(config, force=args.force)
         print("Ecrit dans le dossier de donnees:", *written, sep="\n  ")
+        return 0
+    if args.command == "diagnose":
+        from .sources.apple_health import AppleHealthSource
+        src = AppleHealthSource(config)
+        print("data_dir:", config.data_dir)
+        print("apple_raw_dir (config):", config.apple_raw_path)
+        try:
+            files = src._raw_files()
+            print(f"dossier retenu: {src._raw_root_used}")
+            print(f"fichiers trouves: {len(files)}")
+            for f in files[:10]:
+                print("  -", f.relative_to(src._raw_root_used))
+            if len(files) > 10:
+                print(f"  ... et {len(files) - 10} autres")
+            from datetime import date, timedelta
+            rows = src.fetch_daily(date.today() - timedelta(days=7), date.today())
+            n = sum(1 for r in rows if any(k != "date" and v not in (None, "") for k, v in r.items()))
+            print(f"jours avec au moins une donnee (7 derniers jours): {n}")
+            for r in rows:
+                if any(k != "date" and v not in (None, "") for k, v in r.items()):
+                    print(" ", {k: v for k, v in r.items() if v not in (None, "")})
+        except Exception as e:
+            print("ERREUR:", type(e).__name__, e)
+            return 2
         return 0
     return 1
 

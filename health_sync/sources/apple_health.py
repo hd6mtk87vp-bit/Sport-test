@@ -129,18 +129,32 @@ class AppleHealthSource(BaseSource):
     name = "apple_health"
 
     def _raw_files(self) -> list[Path]:
-        raw = self.config.apple_raw_path
-        if not raw.exists():
-            raise SourceError(
-                f"dossier d'export introuvable: {raw} — verifie que l'app Health Auto Export "
-                "exporte bien vers iCloud Drive -> Auto Export (voir README.md du dossier de donnees)")
-        files = sorted(p for p in list(raw.rglob("*.json")) + list(raw.rglob("*.csv"))
-                       if not p.name.startswith("."))
-        if not files:
-            raise SourceError(
-                f"aucun fichier d'export dans {raw} — l'automation Health Auto Export n'a encore "
-                "rien produit (faire un Manual Upload dans l'app pour verifier)")
-        return files
+        configured = self.config.apple_raw_path
+        # candidats : le chemin configure, puis les variantes connues du dossier de sortie
+        # de l'app ("Automations" selon la langue de l'iPhone, "Auto Export" en anglais)
+        candidates = [configured]
+        parent = configured.parent
+        for name in ("Automations", "Auto Export"):
+            candidates.append(parent / name)
+            candidates.append(parent / "Auto Export" / name)
+        seen, roots = set(), []
+        for c in candidates:
+            if c not in seen:
+                seen.add(c)
+                roots.append(c)
+        files = []
+        for root in roots:
+            if root.exists():
+                files = sorted(p for p in list(root.rglob("*.json")) + list(root.rglob("*.csv"))
+                               if not p.name.startswith("."))
+                if files:
+                    self._raw_root_used = root
+                    return files
+        self._raw_root_used = None
+        raise SourceError(
+            "aucun export trouve — cherches dans : " + ", ".join(str(r) for r in roots) +
+            ". Verifie que l'app Health Auto Export exporte bien vers iCloud Drive "
+            "(dossier Automations ou Auto Export) — faire un Manual Upload dans l'app pour tester.")
 
     def fetch_daily(self, start: date, end: date) -> list[dict]:
         # buckets[date][col] = liste de valeurs deja converties
@@ -233,7 +247,14 @@ class AppleHealthSource(BaseSource):
                     if p.get(src) is not None:
                         buckets[d][dst].append(_convert(float(p[src]), "sleep", units))
                 continue
-            v = next((p[k] for k in VALUE_KEYS if p.get(k) is not None), None)
+            mode = mapped[1] if mapped else "sum"
+            if mode == "sum":
+                keys = ("totalSleep", "total", "sum", "qty", "value", "amount")
+            elif mode == "max":
+                keys = ("max", "qty", "value", "amount")
+            else:
+                keys = ("avg", "average", "asleep", "qty", "value", "amount")
+            v = next((p[k] for k in keys if p.get(k) is not None), None)
             if v is None:
                 continue
             try:
@@ -308,7 +329,7 @@ class AppleHealthSource(BaseSource):
                 date_col = next((lower[k] for k in ("date", "startdate", "start_date", "start", "created", "timestamp") if k in lower), None)
                 if not date_col:
                     return
-                value_col = next((lower[k] for k in ("qty", "value", "amount") if k in lower), None)
+                value_cols = [lower[k] for k in ("qty", "value", "amount", "total", "sum", "avg", "average", "max") if k in lower]
                 units_col = next((lower[k] for k in ("units", "unit") if k in lower), None)
                 metric_col = next((lower[k] for k in ("metric", "name", "type") if k in lower), None)
                 file_metric = path.stem
@@ -318,10 +339,20 @@ class AppleHealthSource(BaseSource):
                         continue
                     units = row.get(units_col) if units_col else None
                     metric = row.get(metric_col) if metric_col else None
-                    if metric and value_col and row.get(value_col) not in (None, ""):
-                        self._add_point(buckets, d, metric, row[value_col], units)
-                    elif value_col and row.get(value_col) not in (None, ""):
-                        self._add_point(buckets, d, file_metric, row[value_col], units)
+                    if metric and value_cols:
+                        mapped = METRIC_MAP.get(_norm(metric))
+                        mode = mapped[1] if mapped else "sum"
+                        keys = ("total", "sum", "qty", "value", "amount") if mode == "sum" else (
+                            ("max", "qty", "value", "amount") if mode == "max" else ("avg", "average", "qty", "value", "amount"))
+                        v = next((row[k] for k in keys if k in lower and row.get(lower[k]) not in (None, "")), None)
+                        if v is not None:
+                            self._add_point(buckets, d, metric, v, units)
+                    elif value_cols:
+                        for vc in value_cols:
+                            v = row.get(vc)
+                            if v not in (None, ""):
+                                self._add_point(buckets, d, file_metric, v, units)
+                                break
                     else:
                         # CSV large (plusieurs metriques en colonnes)
                         for c in fields:
